@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Bedtime Charge</string>
+    <string name="accessibility_summary">Cover selected apps during bedtime until plugged in</string>
+    <string name="accessibility_description">Bedtime Charge uses Accessibility to identify which app window is open and cover selected apps when the phone is unplugged during your schedule. It uses app identifiers only and has no network access.</string>
+    <string name="pin_too_short">Enter at least 4 digits.</string>
+    <string name="pin_incorrect">Incorrect PIN.</string>
+    <string name="pin_retry">Too many attempts. Wait 30 seconds.</string>
+    <plurals name="digits_entered">
+        <item quantity="one">%d digit entered</item>
+        <item quantity="other">%d digits entered</item>
+    </plurals>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#A5F3CF</item>
+        <item name="android:windowBackground">#101923</item>
+        <item name="android:statusBarColor">#101923</item>
+        <item name="android:navigationBarColor">#101923</item>
+    </style>
+</resources>
