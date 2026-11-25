@@ -10,6 +10,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.Arrays;
+import java.util.concurrent.TimeUnit;
 
 @SuppressLint("ViewConstructor") // Created programmatically with the service callbacks.
 final class BlockScreen extends ScrollView {
@@ -43,7 +44,7 @@ final class BlockScreen extends ScrollView {
         Screen.add(panel, centered("This app needs charging power during bedtime hours.",
                 17, Screen.MUTED, false), 10);
         Screen.add(panel, Screen.button(getContext(), "Go to Home", true, v -> goHome.run()), 28);
-        Screen.add(panel, Screen.button(getContext(), "Parent PIN · 10-minute override", false,
+        Screen.add(panel, Screen.button(getContext(), "Parent PIN · Pause restriction", false,
                 v -> showPin()), 10);
     }
 
@@ -62,7 +63,7 @@ final class BlockScreen extends ScrollView {
             }
             Screen.add(panel, row, 6);
         }
-        Screen.add(panel, Screen.button(context, "Allow 10 minutes", true, v -> submit(progress)), 16);
+        Screen.add(panel, Screen.button(context, "Continue", true, v -> submit(progress)), 16);
         Screen.add(panel, Screen.button(context, "Cancel", false, v -> showPrompt()), 8);
     }
 
@@ -98,7 +99,7 @@ final class BlockScreen extends ScrollView {
         clearPin();
         switch (result) {
             case ACCEPTED:
-                settings.startOverride();
+                showOverrideOptions();
                 break;
             case INCORRECT:
                 progress.setText(R.string.pin_incorrect);
@@ -108,6 +109,23 @@ final class BlockScreen extends ScrollView {
                 break;
         }
         progress.setContentDescription(null);
+    }
+
+    private void showOverrideOptions() {
+        Context context = getContext();
+        panel.removeAllViews();
+        scrollTo(0, 0);
+        Screen.add(panel, centered("Pause for how long?", 25, Screen.TEXT, true), 0);
+        for (int minutes : new int[]{10, 30, 60, 120, 180, 300, 600}) {
+            int hours = minutes / 60;
+            String label = minutes < 60 ? minutes + " minutes"
+                    : hours + (hours == 1 ? " hour" : " hours");
+            Screen.add(panel, Screen.button(context, label, false,
+                    v -> settings.startOverride(TimeUnit.MINUTES.toMillis(minutes))), 8);
+        }
+        Screen.add(panel, Screen.button(context, "Rest of the night", false,
+                v -> settings.startOverrideUntilScheduleEnd()), 8);
+        Screen.add(panel, Screen.button(context, "Cancel", false, v -> showPrompt()), 12);
     }
 
     private TextView centered(String label, int size, int color, boolean bold) {

@@ -1,6 +1,6 @@
 # Bedtime Charge
 
-Bedtime Charge is an Android app for families who want selected entertainment apps to require external power at night. It defaults to **10 pm–7 am**. A parent PIN opens a **10-minute override** and protects changes to the schedule and app list.
+Bedtime Charge is an Android app for families who want selected entertainment apps to require external power at night. It defaults to **10 pm–7 am**. A parent PIN lets you pause the rule for **10 minutes, 30 minutes, 1 hour, 2 hours, 3 hours, 5 hours, 10 hours, or the rest of the night**. The PIN also protects changes to the schedule and app list.
 
 ## Install and set up
 
@@ -8,7 +8,7 @@ Bedtime Charge is an Android app for families who want selected entertainment ap
 2. Open Bedtime Charge, set a parent PIN, and choose entertainment apps. Tap **Start** and **End** to change the hours.
 3. Open **Accessibility settings**, find **Bedtime Charge**, and enable it. If your phone blocks this for a sideloaded app, open **Settings → Apps → Bedtime Charge → ⋮ → Allow restricted settings**, then go back and enable it. [Android restricted settings help](https://support.google.com/android/answer/12623953)
 4. Open **Display over other apps**, choose **Bedtime Charge**, and allow it. This puts the cover above the chosen app while Android draws system alerts above it.
-5. Try a selected app while the phone is unplugged during the schedule. Connect power to remove the cover. Unplugging during the schedule brings it back. The cover also has **Go to Home** and **Parent PIN · 10-minute override**.
+5. Try a selected app while the phone is unplugged during the schedule. Connect power to remove the cover. Unplugging during the schedule brings it back. The cover also has **Go to Home** and **Parent PIN · Pause restriction**. Enter the PIN and choose a duration. **Rest of the night** ends at your configured schedule end, and timed choices run from when selected.
 
 ## Phone and medical access
 

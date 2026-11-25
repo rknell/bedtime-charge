@@ -2,6 +2,10 @@ package au.com.bedtimecharge;
 
 import org.junit.Test;
 
+import java.time.ZonedDateTime;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -32,6 +36,23 @@ public class ChargeRuleTest {
         assertFalse(ChargeRule.requiresPower(0, BEDTIME, MORNING, false, 99, 100));
         assertTrue(ChargeRule.requiresPower(0, BEDTIME, MORNING, false, 100, 100));
         assertFalse(ChargeRule.requiresPower(MORNING, BEDTIME, MORNING, false, 101, 100));
+    }
+
+    @Test
+    public void restOfNightEndsAtTheConfiguredMorningTime() {
+        ZonedDateTime evening = ZonedDateTime.parse("2026-11-25T22:30:00+10:00[Australia/Brisbane]");
+        assertEquals(TimeUnit.MINUTES.toMillis(510),
+                ChargeRule.millisUntilScheduleEnd(evening, BEDTIME, MORNING));
+        assertEquals(TimeUnit.MINUTES.toMillis(390),
+                ChargeRule.millisUntilScheduleEnd(evening.plusHours(2), BEDTIME, MORNING));
+        assertEquals(0, ChargeRule.millisUntilScheduleEnd(evening.plusHours(9), BEDTIME, MORNING));
+    }
+
+    @Test
+    public void restOfNightUsesLocalEndTimeAcrossDaylightSaving() {
+        ZonedDateTime evening = ZonedDateTime.parse("2026-10-03T22:00:00+10:00[Australia/Sydney]");
+        assertEquals(TimeUnit.HOURS.toMillis(8),
+                ChargeRule.millisUntilScheduleEnd(evening, BEDTIME, MORNING));
     }
 
     @Test

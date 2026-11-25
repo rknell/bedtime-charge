@@ -9,6 +9,7 @@ import android.util.Base64;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.time.ZonedDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
@@ -16,7 +17,6 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
 final class ChargeSettings {
-    static final int OVERRIDE_MINUTES = 10;
     private static final int MAX_ATTEMPTS = 5;
     private static final int RETRY_DELAY_MS = 30_000;
 
@@ -57,10 +57,17 @@ final class ChargeSettings {
         return preferences.getLong("override_until", 0);
     }
 
-    void startOverride() {
+    void startOverrideUntilScheduleEnd() {
+        long duration = ChargeRule.millisUntilScheduleEnd(ZonedDateTime.now(), start(), end());
+        if (duration > 0) {
+            startOverride(duration);
+        }
+    }
+
+    void startOverride(long durationMillis) {
         preferences.edit()
                 .putInt("override_boot", bootCount)
-                .putLong("override_until", SystemClock.elapsedRealtime() + OVERRIDE_MINUTES * 60_000L)
+                .putLong("override_until", SystemClock.elapsedRealtime() + durationMillis)
                 .apply();
     }
 
