@@ -26,3 +26,9 @@ Use JDK 17 and Android SDK 36. Set `ANDROID_HOME` or your Android Studio SDK loc
 ```
 
 The release output is at `app/build/outputs/apk/release/app-release-unsigned.apk`. Sign it with your own Android signing key to distribute a build.
+
+## Signed GitHub releases
+
+Run `bash scripts/configure-signing.sh` once with an authenticated GitHub CLI on the signing computer. It checks the certificate and sends the keystore and password directly to the repository's Actions secrets. The default directory is `~/.local/share/bedtime-charge`. Keep an independent encrypted backup of both `release.p12` and `release-password` in a password manager. GitHub does not let you retrieve the secret values later.
+
+For each subsequent release, increment both version fields in `app/build.gradle`, push to main and run **Actions → Release APK → Run workflow** on main. The workflow checks the signing certificate before publishing the APK for Obtainium.

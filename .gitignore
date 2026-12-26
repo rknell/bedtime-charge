@@ -4,3 +4,7 @@
 local.properties
 *.iml
 *.jks
+
+*.p12
+release-password
+*.keystore
