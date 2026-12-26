@@ -8,15 +8,12 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.PixelFormat;
-import android.hardware.display.DisplayManager;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
-import android.provider.Settings;
-import android.view.Display;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -50,7 +47,6 @@ public final class ChargeService extends AccessibilityService {
     };
 
     private ChargeSettings settings;
-    private Context overlayContext;
     private WindowManager windowManager;
     private KeyguardManager keyguard;
     private PowerManager powerManager;
@@ -62,12 +58,8 @@ public final class ChargeService extends AccessibilityService {
     protected void onServiceConnected() {
         super.onServiceConnected();
         settings = new ChargeSettings(this);
-        Display display = getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
-        Context displayContext = getApplicationContext().createDisplayContext(display);
-        overlayContext = Build.VERSION.SDK_INT >= 30
-                ? displayContext.createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
-                : displayContext;
-        windowManager = overlayContext.getSystemService(WindowManager.class);
+        // The bound service supplies the accessibility overlay window token.
+        windowManager = getSystemService(WindowManager.class);
         keyguard = getSystemService(KeyguardManager.class);
         powerManager = getSystemService(PowerManager.class);
         updateTargets();
@@ -141,7 +133,7 @@ public final class ChargeService extends AccessibilityService {
 
         LocalTime time = LocalTime.now();
         int minute = time.getHour() * 60 + time.getMinute();
-        if (targets.isEmpty() || !settings.hasPin() || !Settings.canDrawOverlays(this) || !powerManager.isInteractive()
+        if (targets.isEmpty() || !settings.hasPin() || !powerManager.isInteractive()
                 || keyguard.isKeyguardLocked()
                 || !ChargeRule.requiresPower(minute, settings.start(), settings.end(),
                         isPluggedIn(), now, overrideUntil)) {
@@ -196,11 +188,10 @@ public final class ChargeService extends AccessibilityService {
     }
 
     private void showBlock(String foreground) {
-        BlockScreen screen = new BlockScreen(overlayContext, settings, this::goHome);
+        BlockScreen screen = new BlockScreen(this, settings, this::goHome);
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
-                // Application overlays sit below Android's status bar, notifications and call UI.
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.OPAQUE);
         if (Build.VERSION.SDK_INT >= 30) {
@@ -212,8 +203,8 @@ public final class ChargeService extends AccessibilityService {
             windowManager.addView(screen, params);
             block = screen;
             blockedPackage = foreground;
-        } catch (WindowManager.BadTokenException ignored) {
-            // Overlay permission can change between the permission check and addView.
+        } catch (WindowManager.BadTokenException | SecurityException ignored) {
+            // The service can lose its token during disconnect.
         }
     }
 
@@ -222,7 +213,7 @@ public final class ChargeService extends AccessibilityService {
             try {
                 windowManager.removeViewImmediate(block);
             } catch (IllegalArgumentException ignored) {
-                // Android can remove the window when overlay permission is revoked.
+                // Android can remove the window when accessibility is disabled.
             }
             block = null;
             blockedPackage = null;

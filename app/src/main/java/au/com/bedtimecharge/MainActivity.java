@@ -6,7 +6,6 @@ import android.app.AlertDialog;
 import android.app.TimePickerDialog;
 import android.content.ComponentName;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.Editable;
@@ -92,13 +91,10 @@ public final class MainActivity extends Activity {
                 }), 20);
 
         boolean enabled = accessibilityEnabled();
-        boolean canDraw = Settings.canDrawOverlays(this);
-        boolean ready = enabled && canDraw && settings.hasPin() && count > 0;
+        boolean ready = enabled && settings.hasPin() && count > 0;
         String status;
         if (!enabled) {
             status = "Accessibility is off";
-        } else if (!canDraw) {
-            status = "Display over other apps is off";
         } else if (!ready) {
             status = "Setup incomplete";
         } else {
@@ -107,9 +103,6 @@ public final class MainActivity extends Activity {
         Screen.add(page, Screen.text(this, status, 17, ready ? Screen.GREEN : Screen.MUTED, true), 24);
         Screen.add(page, Screen.button(this, "Accessibility settings", !enabled && settings.hasPin(),
                 v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))), 8);
-        Screen.add(page, Screen.button(this, "Display over other apps", enabled && !canDraw,
-                v -> startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.fromParts("package", getPackageName(), null)))), 8);
     }
 
     private boolean accessibilityEnabled() {
