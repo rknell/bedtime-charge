@@ -9,6 +9,12 @@ Bedtime Charge is an Android app for families who want selected entertainment ap
 3. Open **Accessibility settings**, find **Bedtime Charge**, and enable it. If your phone blocks this for a sideloaded app, open **Settings → Apps → Bedtime Charge → ⋮ → Allow restricted settings**, then go back and enable it. [Android restricted settings help](https://support.google.com/android/answer/12623953)
 4. Try a selected app while the phone is unplugged during the schedule. Connect power to remove the cover. Unplugging during the schedule brings it back. The cover also has **Go to Home** and **Parent PIN · Pause restriction**. Enter the PIN and choose a duration. **Rest of the night** ends at your configured schedule end, and timed choices run from when selected.
 
+### Xiaomi 17T shows “Bedtime schedule enabled” but no cover
+
+Update to [v1.2.0](https://github.com/rknell/bedtime-charge/releases/tag/v1.2.0) or later through Obtainium or the [latest GitHub release](https://github.com/rknell/bedtime-charge/releases/latest). On a Xiaomi 17T, the cover failed to appear with both permissions enabled on v1.1.0. Switching to Android’s accessibility overlay (`TYPE_ACCESSIBILITY_OVERLAY`) in v1.2.0 fixed it on that handset.
+
+After updating, check that **Bedtime Charge** is still enabled in Accessibility settings. Test with one selected app open full-screen during the schedule and the charger disconnected. You can leave **Display over other apps** off.
+
 ## Phone and medical access
 
 The picker excludes recognised Dexcom and Omnipod apps, launchers and diallers. Choose only entertainment apps. The Accessibility service checks the visible window's app identifier and displays the cover with an accessibility overlay. No separate **Display over other apps** permission is required. It has no network permission and does not change device notification, Bluetooth, Do Not Disturb, or battery settings.
